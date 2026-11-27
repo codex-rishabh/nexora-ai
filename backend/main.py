@@ -1,9 +1,10 @@
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse, Response
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -79,15 +80,35 @@ async def global_exception_handler(request: Request, exc: Exception):
         }
     )
 
+PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
+
 # Base & Health Endpoints
 @app.get("/", tags=["Health"])
-async def root():
+async def root(request: Request):
+    accept = request.headers.get("accept", "")
+    public_index = PUBLIC_DIR / "index.html"
+    if "text/html" in accept and public_index.exists():
+        return FileResponse(str(public_index))
     return {
         "project": settings.PROJECT_NAME,
         "version": settings.VERSION,
         "status": "online",
         "docs_url": "/docs"
     }
+
+@app.get("/style.css", include_in_schema=False)
+async def serve_css():
+    css_file = PUBLIC_DIR / "style.css"
+    if css_file.exists():
+        return FileResponse(str(css_file), media_type="text/css")
+    return Response(content="", media_type="text/css")
+
+@app.get("/app.js", include_in_schema=False)
+async def serve_js():
+    js_file = PUBLIC_DIR / "app.js"
+    if js_file.exists():
+        return FileResponse(str(js_file), media_type="application/javascript")
+    return Response(content="", media_type="application/javascript")
 
 @app.get("/health", tags=["Health"])
 @app.get("/v1/health", tags=["Health"])
