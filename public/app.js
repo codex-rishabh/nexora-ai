@@ -3,7 +3,7 @@ const sessionId = "web_session_" + Math.random().toString(36).substring(2, 10);
 
 // Check API Health on load via relative API endpoint
 async function checkHealth() {
-  const endpoints = ['/api/health', '/api/v1/health', '/api/chat/provider-status'];
+  const endpoints = ['/api/health', '/health', '/api', '/api/v1/health', '/api/chat/provider-status'];
   for (const ep of endpoints) {
     try {
       const res = await fetch(ep);
@@ -84,6 +84,14 @@ async function handleChatSubmit(event) {
 
     if (!res.ok) {
       res = await fetch('/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    if (!res.ok) {
+      res = await fetch('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

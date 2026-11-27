@@ -32,8 +32,20 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("NEXORA AI Backend Service shutting down.")
 
+def get_safe_remote_address(request: Request) -> str:
+    """Safe client IP extractor for Vercel/proxy environments."""
+    x_forwarded_for = request.headers.get("x-forwarded-for")
+    if x_forwarded_for:
+        return x_forwarded_for.split(",")[0].strip()
+    x_real_ip = request.headers.get("x-real-ip")
+    if x_real_ip:
+        return x_real_ip.strip()
+    if request.client and request.client.host:
+        return request.client.host
+    return "127.0.0.1"
+
 # Rate Limiting Configuration
-limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"])
+limiter = Limiter(key_func=get_safe_remote_address, default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"])
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -112,6 +124,7 @@ async def serve_js():
     return Response(content="", media_type="application/javascript")
 
 @app.get("/health", tags=["Health"])
+@app.get("/api", tags=["Health"])
 @app.get("/api/health", tags=["Health"])
 @app.get("/v1/health", tags=["Health"])
 @app.get(f"{settings.API_V1_STR}/health", tags=["Health"])
