@@ -27,3 +27,6 @@ bcrypt>=4.1.0
 pyjwt>=2.8.0
 python-dotenv>=1.0.1
 slowapi>=0.1.9
+
+# Numerics & Embeddings
+numpy>=1.26.0

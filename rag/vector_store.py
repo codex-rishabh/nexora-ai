@@ -29,20 +29,23 @@ class PersistentVectorStore:
         return conn
 
     def _init_db(self):
-        with self._get_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS vector_chunks (
-                    id TEXT PRIMARY KEY,
-                    session_id TEXT NOT NULL,
-                    document_id TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    metadata_json TEXT NOT NULL,
-                    embedding_blob BLOB NOT NULL
-                )
-            """)
-            conn.execute("CREATE INDEX IF NOT EXISTS ix_vc_session ON vector_chunks(session_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS ix_vc_doc ON vector_chunks(document_id)")
-            conn.commit()
+        try:
+            with self._get_connection() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS vector_chunks (
+                        id TEXT PRIMARY KEY,
+                        session_id TEXT NOT NULL,
+                        document_id TEXT NOT NULL,
+                        content TEXT NOT NULL,
+                        metadata_json TEXT NOT NULL,
+                        embedding_blob BLOB NOT NULL
+                    )
+                """)
+                conn.execute("CREATE INDEX IF NOT EXISTS ix_vc_session ON vector_chunks(session_id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS ix_vc_doc ON vector_chunks(document_id)")
+                conn.commit()
+        except Exception as e:
+            logger.warning(f"Vector store database initialization notice: {e}")
 
     def add_chunks(
         self,
