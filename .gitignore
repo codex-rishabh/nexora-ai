@@ -1,0 +1,55 @@
+# NEXORA AI - Git Ignore Configuration
+
+# Environment Variables & Secrets (CRITICAL: Never commit credentials)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Local Databases, Uploads, Audio & ChromaDB Storage
+storage/*.db
+storage/nexora.db
+storage/vector_store/
+storage/chroma/
+storage/logs/
+*.log
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/generated/*
+!storage/generated/.gitkeep
+storage/audio/*
+!storage/audio/.gitkeep
+
+# Vercel Deployment Artifacts & IDEs
+.vercel
+.vscode/
+.idea/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
