@@ -1,21 +1,19 @@
-from http.server import BaseHTTPRequestHandler
-import json
 import sys
-import os
+import traceback
+from pathlib import Path
 
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.end_headers()
-        
-        info = {
-            "status": "online",
-            "message": "Vercel Python Function Handler is Working!",
-            "python": sys.version,
-            "cwd": os.getcwd(),
-            "files": os.listdir(".")[:10]
-        }
-        self.wfile.write(json.dumps(info).encode('utf-8'))
-        return
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+try:
+    from backend.main import app
+except Exception as e:
+    from fastapi import FastAPI
+    from fastapi.responses import PlainTextResponse
+    tb = traceback.format_exc()
+    app = FastAPI(title="NEXORA AI - Fallback")
+
+    @app.api_route("/{full_path:path}", methods=["GET", "POST", "PUT", "DELETE"])
+    async def fallback(full_path: str):
+        return PlainTextResponse(f"Startup Error:\n{tb}", status_code=500)
