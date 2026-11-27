@@ -4,7 +4,13 @@ import os
 import re
 from pathlib import Path
 
-is_serverless = os.environ.get("VERCEL") == "1" or "AWS_LAMBDA_FUNCTION_NAME" in os.environ
+is_serverless = any([
+    bool(os.environ.get("VERCEL")),
+    bool(os.environ.get("VERCEL_ENV")),
+    "AWS_LAMBDA_FUNCTION_NAME" in os.environ,
+    "LAMBDA_TASK_ROOT" in os.environ
+])
+
 LOG_DIR = Path("/tmp/storage/logs") if is_serverless else Path(__file__).resolve().parent.parent / "storage" / "logs"
 try:
     os.makedirs(LOG_DIR, exist_ok=True)
@@ -44,18 +50,19 @@ def setup_logging(debug: bool = True) -> logging.Logger:
         c_handler.addFilter(SensitiveDataFilter())
         logger.addHandler(c_handler)
 
-        # File Handler
-        try:
-            f_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
-            f_handler.setLevel(logging.INFO)
-            f_format = logging.Formatter(
-                "%(asctime)s | %(levelname)-7s | %(name)s [%(filename)s:%(lineno)d] - %(message)s"
-            )
-            f_handler.setFormatter(f_format)
-            f_handler.addFilter(SensitiveDataFilter())
-            logger.addHandler(f_handler)
-        except Exception as e:
-            logger.warning(f"Failed to setup file logging handler: {e}")
+        # File Handler (strictly disabled on serverless runtimes)
+        if not is_serverless:
+            try:
+                f_handler = logging.FileHandler(LOG_FILE, encoding="utf-8")
+                f_handler.setLevel(logging.INFO)
+                f_format = logging.Formatter(
+                    "%(asctime)s | %(levelname)-7s | %(name)s [%(filename)s:%(lineno)d] - %(message)s"
+                )
+                f_handler.setFormatter(f_format)
+                f_handler.addFilter(SensitiveDataFilter())
+                logger.addHandler(f_handler)
+            except Exception as e:
+                logger.warning(f"Failed to setup file logging handler: {e}")
 
     return logger
 

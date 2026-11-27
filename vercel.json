@@ -1,16 +1,28 @@
 {
   "rewrites": [
     {
+      "source": "/api",
+      "destination": "/api/index"
+    },
+    {
       "source": "/api/(.*)",
-      "destination": "/api"
+      "destination": "/api/index"
+    },
+    {
+      "source": "/chat",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index"
     },
     {
       "source": "/docs",
-      "destination": "/api"
+      "destination": "/api/index"
     },
     {
       "source": "/openapi.json",
-      "destination": "/api"
+      "destination": "/api/index"
     }
   ]
 }

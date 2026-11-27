@@ -25,8 +25,12 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing NEXORA AI Backend Service...")
     # Initialize database tables
     try:
-        Base.metadata.create_all(bind=engine)
-        logger.info(f"Database schema initialized successfully (Type: {settings.DB_TYPE}).")
+        from core.config import is_serverless_env
+        if not is_serverless_env():
+            Base.metadata.create_all(bind=engine)
+            logger.info(f"Database schema initialized successfully (Type: {settings.DB_TYPE}).")
+        else:
+            logger.info("Serverless environment detected; database tables will initialize lazily on demand.")
     except Exception as e:
         logger.error(f"Database initialization error on startup: {e}")
     yield
