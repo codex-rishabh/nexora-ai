@@ -111,6 +111,7 @@ async def serve_js():
     return Response(content="", media_type="application/javascript")
 
 @app.get("/health", tags=["Health"])
+@app.get("/api/health", tags=["Health"])
 @app.get("/v1/health", tags=["Health"])
 @app.get(f"{settings.API_V1_STR}/health", tags=["Health"])
 async def health_check():

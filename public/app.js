@@ -4,23 +4,21 @@ let apiPrefix = '/api/v1';
 
 // Check API Health on load across potential serverless route prefixes
 async function checkHealth() {
-  const candidates = ['/api/v1', '/api', ''];
+  const candidates = ['/api/v1', '/v1', '/api', ''];
   for (const prefix of candidates) {
     try {
       const res = await fetch(`${prefix}/health`);
       if (res.ok) {
-        const data = await res.json();
-        if (data && (data.status === 'healthy' || data.status === 'online')) {
-          apiPrefix = prefix;
-          document.getElementById('statusPill').className = 'status-indicator online';
-          document.getElementById('statusText').innerText = 'API Online';
-          return;
-        }
+        apiPrefix = prefix;
+        document.getElementById('statusPill').className = 'status-indicator online';
+        document.getElementById('statusText').innerText = 'API Online';
+        return true;
       }
     } catch (e) {}
   }
   document.getElementById('statusPill').className = 'status-indicator offline';
-  document.getElementById('statusText').innerText = 'API Offline';
+  document.getElementById('statusText').innerText = 'Connecting...';
+  return false;
 }
 
 function handleKeyDown(event) {
@@ -117,7 +115,14 @@ async function handleChatSubmit(event) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  checkHealth();
+  checkHealth().then(ok => {
+    if (!ok) {
+      const timer = setInterval(async () => {
+        const connected = await checkHealth();
+        if (connected) clearInterval(timer);
+      }, 3000);
+    }
+  });
   const input = document.getElementById('chatInput');
   if (input) input.focus();
 });
