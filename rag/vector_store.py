@@ -10,7 +10,10 @@ from core.logging_config import logger
 from rag.document_loader import DocumentChunk
 
 VECTOR_DIR = Path(settings.STORAGE_DIR) / "vector_store"
-os.makedirs(VECTOR_DIR, exist_ok=True)
+try:
+    os.makedirs(VECTOR_DIR, exist_ok=True)
+except Exception:
+    pass
 VECTOR_DB_PATH = str(VECTOR_DIR / "vectors.db")
 
 class PersistentVectorStore:

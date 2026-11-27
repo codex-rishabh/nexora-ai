@@ -10,7 +10,10 @@ from core.exceptions import AIProviderError
 from core.logging_config import logger
 
 GENERATED_AUDIO_DIR = Path(settings.GENERATED_DIR) / "audio"
-os.makedirs(GENERATED_AUDIO_DIR, exist_ok=True)
+try:
+    os.makedirs(GENERATED_AUDIO_DIR, exist_ok=True)
+except Exception:
+    pass
 
 class TextToSpeechService:
     """Synthesizes text into spoken voice audio files (MP3)."""

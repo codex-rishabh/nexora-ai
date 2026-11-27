@@ -4,15 +4,18 @@ let apiPrefix = '/api/v1';
 
 // Check API Health on load across potential serverless route prefixes
 async function checkHealth() {
-  const candidates = ['/api/v1', '/v1', ''];
+  const candidates = ['/api/v1', '/api', ''];
   for (const prefix of candidates) {
     try {
       const res = await fetch(`${prefix}/health`);
       if (res.ok) {
-        apiPrefix = prefix;
-        document.getElementById('statusPill').className = 'status-indicator online';
-        document.getElementById('statusText').innerText = 'API Online';
-        return;
+        const data = await res.json();
+        if (data && (data.status === 'healthy' || data.status === 'online')) {
+          apiPrefix = prefix;
+          document.getElementById('statusPill').className = 'status-indicator online';
+          document.getElementById('statusText').innerText = 'API Online';
+          return;
+        }
       }
     } catch (e) {}
   }
@@ -76,15 +79,24 @@ async function handleChatSubmit(event) {
       enable_tts: enableAudio
     };
 
-    const res = await fetch(`${apiPrefix}/chat`, {
+    // Try primary chat endpoint with fallback
+    let res = await fetch(`${apiPrefix}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
+    if (!res.ok && apiPrefix !== '/api/v1') {
+      res = await fetch('/api/v1/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Server responded with ${res.status}`);
+      throw new Error(errData.details || errData.message || errData.error || `Server responded with ${res.status}`);
     }
 
     const data = await res.json();

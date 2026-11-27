@@ -85,8 +85,11 @@ def get_settings() -> Settings:
 
 settings = get_settings()
 
-# Ensure directories exist
-os.makedirs(settings.STORAGE_DIR, exist_ok=True)
-os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-os.makedirs(settings.GENERATED_DIR, exist_ok=True)
-os.makedirs(settings.CHROMA_DIR, exist_ok=True)
+# Ensure directories exist safely
+try:
+    os.makedirs(settings.STORAGE_DIR, exist_ok=True)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    os.makedirs(settings.GENERATED_DIR, exist_ok=True)
+    os.makedirs(settings.CHROMA_DIR, exist_ok=True)
+except Exception:
+    pass

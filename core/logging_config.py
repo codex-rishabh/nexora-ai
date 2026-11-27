@@ -4,8 +4,12 @@ import os
 import re
 from pathlib import Path
 
-LOG_DIR = Path(__file__).resolve().parent.parent / "storage" / "logs"
-os.makedirs(LOG_DIR, exist_ok=True)
+is_serverless = os.environ.get("VERCEL") == "1" or "AWS_LAMBDA_FUNCTION_NAME" in os.environ
+LOG_DIR = Path("/tmp/storage/logs") if is_serverless else Path(__file__).resolve().parent.parent / "storage" / "logs"
+try:
+    os.makedirs(LOG_DIR, exist_ok=True)
+except Exception:
+    pass
 LOG_FILE = LOG_DIR / "nexora.log"
 
 SENSITIVE_PATTERNS = [
