@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA AI – Multimodal AI Companion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%3E<text y=%2226%22 font-size=%2224%22>✨</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">✨</span>
+        <div>
+          <h1 class="brand-title">NEXORA AI</h1>
+          <p class="brand-subtitle">Empathetic Multimodal AI Companion</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator online" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">API Online</span>
+        </div>
+        <a href="/docs" target="_blank" class="docs-btn">API Docs ↗</a>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="chat-wrapper">
+      <!-- Conversation History View -->
+      <div class="messages-container" id="messagesContainer">
+        <!-- Welcome Card -->
+        <div class="welcome-box" id="welcomeBox">
+          <div class="welcome-avatar">✨</div>
+          <h2>Welcome to NEXORA AI</h2>
+          <p>I am your empathetic multimodal AI companion. I can help you reflect, review documents, analyze images, and assist with daily conversations.</p>
+          <div class="quick-prompts">
+            <button class="prompt-chip" onclick="sendQuickPrompt('Can you guide me through a calming breathing exercise?')">
+              🌸 Calming Breathing Exercise
+            </button>
+            <button class="prompt-chip" onclick="sendQuickPrompt('How can you help me analyze and summarize documents?')">
+              📄 Document Grounding
+            </button>
+            <button class="prompt-chip" onclick="sendQuickPrompt('What kind of multimodal and vision features can you perform?')">
+              🖼️ Vision & Multimodal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Bar -->
+      <div class="chat-controls-bar">
+        <div class="tone-selector">
+          <label for="toneSelect">Persona Tone:</label>
+          <select id="toneSelect">
+            <option value="empathetic" selected>Empathetic & Supportive</option>
+            <option value="concise">Concise & Direct</option>
+            <option value="detailed">Comprehensive & Detailed</option>
+          </select>
+        </div>
+        <div class="tts-toggle">
+          <label>
+            <input type="checkbox" id="ttsCheckbox">
+            <span>Audio Voice (TTS)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <footer class="input-container">
+        <form id="chatForm" onsubmit="handleChatSubmit(event)">
+          <textarea
+            id="chatInput"
+            placeholder="Type your message to NEXORA..."
+            rows="1"
+            onkeydown="handleKeyDown(event)"
+          ></textarea>
+          <button type="submit" id="sendBtn" class="send-btn" title="Send Message">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

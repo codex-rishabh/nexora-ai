@@ -43,11 +43,11 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.8-flash"
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
 
-    # Storage Paths
-    STORAGE_DIR: str = str(BASE_DIR / "storage")
-    UPLOAD_DIR: str = str(BASE_DIR / "storage" / "uploads")
-    GENERATED_DIR: str = str(BASE_DIR / "storage" / "generated")
-    CHROMA_DIR: str = str(BASE_DIR / "storage" / "chroma")
+    # Storage Paths (Dynamic for Vercel Serverless environment where only /tmp is writable)
+    STORAGE_DIR: str = str(Path("/tmp/storage") if os.environ.get("VERCEL") == "1" else BASE_DIR / "storage")
+    UPLOAD_DIR: str = str(Path("/tmp/storage/uploads") if os.environ.get("VERCEL") == "1" else BASE_DIR / "storage" / "uploads")
+    GENERATED_DIR: str = str(Path("/tmp/storage/generated") if os.environ.get("VERCEL") == "1" else BASE_DIR / "storage" / "generated")
+    CHROMA_DIR: str = str(Path("/tmp/storage/chroma") if os.environ.get("VERCEL") == "1" else BASE_DIR / "storage" / "chroma")
 
     # Security & Guardrails
     SECRET_KEY: str = "nexora_ai_production_grade_jwt_secret_key_32_bytes_super_secure_2026"
@@ -70,7 +70,8 @@ class Settings(BaseSettings):
     def DATABASE_URL(self) -> str:
         """Dynamically builds MySQL URL or SQLite fallback based on DB_TYPE."""
         if self.DB_TYPE.lower() == "sqlite":
-            db_path = BASE_DIR / "storage" / "nexora.db"
+            db_dir = Path("/tmp/storage") if os.environ.get("VERCEL") == "1" else BASE_DIR / "storage"
+            db_path = db_dir / "nexora.db"
             os.makedirs(db_path.parent, exist_ok=True)
             return f"sqlite:///{db_path}"
         return (
