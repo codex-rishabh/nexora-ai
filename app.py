@@ -10,6 +10,7 @@ import sys
 import subprocess
 from core.config import settings
 from core.logging_config import logger
+from backend.main import app
 
 def run_backend():
     logger.info(f"Starting FastAPI Backend on {settings.BACKEND_HOST}:{settings.BACKEND_PORT}...")

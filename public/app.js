@@ -1,15 +1,13 @@
 let currentConversationId = null;
 const sessionId = "web_session_" + Math.random().toString(36).substring(2, 10);
-let apiPrefix = '/api/v1';
 
-// Check API Health on load across potential serverless route prefixes
+// Check API Health on load via relative API endpoint
 async function checkHealth() {
-  const candidates = ['/api/v1', '/v1', '/api', ''];
-  for (const prefix of candidates) {
+  const endpoints = ['/api/health', '/api/v1/health', '/api/chat/provider-status'];
+  for (const ep of endpoints) {
     try {
-      const res = await fetch(`${prefix}/health`);
+      const res = await fetch(ep);
       if (res.ok) {
-        apiPrefix = prefix;
         document.getElementById('statusPill').className = 'status-indicator online';
         document.getElementById('statusText').innerText = 'API Online';
         return true;
@@ -77,14 +75,14 @@ async function handleChatSubmit(event) {
       enable_tts: enableAudio
     };
 
-    // Try primary chat endpoint with fallback
-    let res = await fetch(`${apiPrefix}/chat`, {
+    // POST to FastAPI serverless endpoint using relative path
+    let res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
-    if (!res.ok && apiPrefix !== '/api/v1') {
+    if (!res.ok) {
       res = await fetch('/api/v1/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

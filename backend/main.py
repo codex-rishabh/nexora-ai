@@ -47,9 +47,9 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=["*"],
     allow_origin_regex=r"https?://.*",
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -146,8 +146,8 @@ async def db_health_check():
             }
         )
 
-# Mount API Routers (supporting both /api/v1 and /v1 for seamless Vercel rewrites)
-for prefix in [settings.API_V1_STR, "/v1"]:
+# Mount API Routers (supporting /api, /api/v1, and /v1 for seamless Vercel rewrites)
+for prefix in ["/api", settings.API_V1_STR, "/v1"]:
     app.include_router(auth_router, prefix=prefix)
     app.include_router(conversations_router, prefix=prefix)
     app.include_router(chat_router, prefix=prefix)
