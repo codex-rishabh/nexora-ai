@@ -39,7 +39,8 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Multimodal AI Companion – RAG-Based Intelligent Communication Platform",
-    lifespan=lifespan
+    lifespan=lifespan,
+    redirect_slashes=False
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -146,8 +147,8 @@ async def db_health_check():
             }
         )
 
-# Mount API Routers (supporting /api, /api/v1, and /v1 for seamless Vercel rewrites)
-for prefix in ["/api", settings.API_V1_STR, "/v1"]:
+# Mount API Routers (supporting /api, /api/v1, /v1, and root / for seamless Vercel rewrites)
+for prefix in ["/api", settings.API_V1_STR, "/v1", ""]:
     app.include_router(auth_router, prefix=prefix)
     app.include_router(conversations_router, prefix=prefix)
     app.include_router(chat_router, prefix=prefix)

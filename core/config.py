@@ -91,7 +91,7 @@ class Settings(BaseSettings):
     @property
     def DATABASE_URL(self) -> str:
         """Dynamically builds MySQL URL or SQLite fallback based on DB_TYPE."""
-        if self.DB_TYPE.lower() == "sqlite":
+        if self.DB_TYPE.lower() == "sqlite" or (is_serverless_env() and self.MYSQL_HOST in ("127.0.0.1", "localhost")):
             db_dir = get_writable_dir("")
             db_path = db_dir / "nexora.db"
             return f"sqlite:///{db_path}"
