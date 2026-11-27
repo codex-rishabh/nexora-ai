@@ -1,20 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/api",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index"
+      "source": "/health",
+      "destination": "/api/health"
     },
     {
       "source": "/chat",
-      "destination": "/api/index"
-    },
-    {
-      "source": "/health",
-      "destination": "/api/index"
+      "destination": "/api/chat"
     },
     {
       "source": "/docs",
