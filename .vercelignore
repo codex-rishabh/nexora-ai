@@ -1,0 +1,7 @@
+# Ignore local CLI launcher and frontend
+app.py
+frontend/
+tests/
+alembic.ini
+.pytest_cache/
+storage/
