@@ -1,20 +1,23 @@
 let currentConversationId = null;
 const sessionId = "web_session_" + Math.random().toString(36).substring(2, 10);
+let apiPrefix = '/api/v1';
 
-// Check API Health on load
+// Check API Health on load across potential serverless route prefixes
 async function checkHealth() {
-  try {
-    const res = await fetch('/api/v1/health');
-    if (res.ok) {
-      document.getElementById('statusPill').className = 'status-indicator online';
-      document.getElementById('statusText').innerText = 'API Online';
-    } else {
-      throw new Error();
-    }
-  } catch (e) {
-    document.getElementById('statusPill').className = 'status-indicator offline';
-    document.getElementById('statusText').innerText = 'API Offline';
+  const candidates = ['/api/v1', '/v1', ''];
+  for (const prefix of candidates) {
+    try {
+      const res = await fetch(`${prefix}/health`);
+      if (res.ok) {
+        apiPrefix = prefix;
+        document.getElementById('statusPill').className = 'status-indicator online';
+        document.getElementById('statusText').innerText = 'API Online';
+        return;
+      }
+    } catch (e) {}
   }
+  document.getElementById('statusPill').className = 'status-indicator offline';
+  document.getElementById('statusText').innerText = 'API Offline';
 }
 
 function handleKeyDown(event) {
@@ -73,7 +76,7 @@ async function handleChatSubmit(event) {
       enable_tts: enableAudio
     };
 
-    const res = await fetch('/api/v1/chat/message', {
+    const res = await fetch(`${apiPrefix}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)

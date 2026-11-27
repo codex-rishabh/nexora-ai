@@ -89,6 +89,8 @@ async def root():
         "docs_url": "/docs"
     }
 
+@app.get("/health", tags=["Health"])
+@app.get("/v1/health", tags=["Health"])
 @app.get(f"{settings.API_V1_STR}/health", tags=["Health"])
 async def health_check():
     """Returns application health and operational status."""
@@ -100,6 +102,8 @@ async def health_check():
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
+@app.get("/db-check", tags=["Health"])
+@app.get("/v1/db-check", tags=["Health"])
 @app.get(f"{settings.API_V1_STR}/db-check", tags=["Health"])
 async def db_health_check():
     """Checks database connectivity and readiness."""
@@ -120,12 +124,13 @@ async def db_health_check():
             }
         )
 
-# Mount API Routers
-app.include_router(auth_router, prefix=settings.API_V1_STR)
-app.include_router(conversations_router, prefix=settings.API_V1_STR)
-app.include_router(chat_router, prefix=settings.API_V1_STR)
-app.include_router(documents_router, prefix=settings.API_V1_STR)
-app.include_router(multimodal_router, prefix=settings.API_V1_STR)
+# Mount API Routers (supporting both /api/v1 and /v1 for seamless Vercel rewrites)
+for prefix in [settings.API_V1_STR, "/v1"]:
+    app.include_router(auth_router, prefix=prefix)
+    app.include_router(conversations_router, prefix=prefix)
+    app.include_router(chat_router, prefix=prefix)
+    app.include_router(documents_router, prefix=prefix)
+    app.include_router(multimodal_router, prefix=prefix)
 
 if __name__ == "__main__":
     import uvicorn

@@ -7,6 +7,7 @@ from ai.llm_provider import llm_provider
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 @router.post("", response_model=ChatResponse, status_code=status.HTTP_200_OK)
+@router.post("/message", response_model=ChatResponse, status_code=status.HTTP_200_OK)
 def send_chat_message(payload: ChatRequest, db: DbSession):
     """Processes a user message and generates an AI companion response."""
     result = chat_service.send_message(

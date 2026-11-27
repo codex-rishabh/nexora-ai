@@ -27,8 +27,22 @@ else:
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+_tables_initialized = False
+
+def ensure_tables():
+    """Idempotently ensures all database tables exist across serverless/worker invocations."""
+    global _tables_initialized
+    if not _tables_initialized:
+        try:
+            import models  # noqa: F401
+            Base.metadata.create_all(bind=engine)
+            _tables_initialized = True
+        except Exception as e:
+            logger.warning(f"Database table auto-init notice: {e}")
+
 def get_db() -> Generator[Session, None, None]:
     """FastAPI dependency that provides a transactional database session."""
+    ensure_tables()
     db = SessionLocal()
     try:
         yield db

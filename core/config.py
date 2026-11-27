@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     MYSQL_USER: str = "root"
     MYSQL_PASSWORD: str = ""
     MYSQL_DATABASE: str = "nexora_ai"
-    DB_TYPE: str = "mysql"  # "mysql" or "sqlite"
+    DB_TYPE: str = "sqlite"  # Default to SQLite for zero-config deployment
 
     # AI Model Settings (Google Gemini)
     GEMINI_API_KEY: str = ""
